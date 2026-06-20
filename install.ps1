@@ -42,7 +42,10 @@ foreach ($pkg in $packages) {
 # Install zsh + tmux via MSYS2 pacman
 Write-Host ""
 Write-Host "==> Installing zsh + tmux via MSYS2..."
+$oldErrorAction = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 & "C:\msys64\usr\bin\pacman.exe" -S --noconfirm zsh tmux 2>&1 | Out-Null
+$ErrorActionPreference = $oldErrorAction
 Write-Host "  [ok] zsh + tmux"
 
 # -----------------------------------------------------------------------------
@@ -196,6 +199,8 @@ $geminiSkills = @(
     @{ repo = "https://github.com/forrestchang/andrej-karpathy-skills.git"; name = "karpathy-skills" }
 )
 
+$oldErrorAction = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 foreach ($skill in $geminiSkills) {
     $targetDir = "$geminiSkillsDir\$($skill.name)"
     if (!(Test-Path $targetDir)) {
@@ -206,6 +211,7 @@ foreach ($skill in $geminiSkills) {
         Write-Host "  [ok] gemini skill updated: $($skill.name)"
     }
 }
+$ErrorActionPreference = $oldErrorAction
 
 # Local Gemini context-audit skill
 $contextAuditSrc = "$dotfiles\.gemini\skills\context-audit"
