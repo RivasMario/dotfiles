@@ -166,9 +166,29 @@ fi
 if command -v claude &>/dev/null; then
     yes | claude plugin marketplace add JuliusBrussee/caveman 2>/dev/null || true
     yes | claude plugin install caveman@caveman 2>/dev/null || true
+    yes | claude plugin marketplace add forrestchang/andrej-karpathy-skills 2>/dev/null || true
+    yes | claude plugin install andrej-karpathy-skills@karpathy-skills 2>/dev/null || true
 fi
-if command -v gemini &>/dev/null; then
-    yes | gemini extensions install https://github.com/JuliusBrussee/caveman 2>/dev/null || true
+
+# Gemini skills
+GEMINI_SKILLS_DIR="$HOME/.gemini/config/skills"
+mkdir -p "$GEMINI_SKILLS_DIR"
+
+if [ ! -d "$GEMINI_SKILLS_DIR/caveman" ]; then
+    git clone https://github.com/JuliusBrussee/caveman.git "$GEMINI_SKILLS_DIR/caveman" 2>/dev/null || true
+else
+    git -C "$GEMINI_SKILLS_DIR/caveman" pull 2>/dev/null || true
+fi
+
+if [ ! -d "$GEMINI_SKILLS_DIR/karpathy-skills" ]; then
+    git clone https://github.com/forrestchang/andrej-karpathy-skills.git "$GEMINI_SKILLS_DIR/karpathy-skills" 2>/dev/null || true
+else
+    git -C "$GEMINI_SKILLS_DIR/karpathy-skills" pull 2>/dev/null || true
+fi
+
+if [ -d "$DOTFILES/.gemini/skills/context-audit" ]; then
+    rm -rf "$GEMINI_SKILLS_DIR/context-audit"
+    cp -r "$DOTFILES/.gemini/skills/context-audit" "$GEMINI_SKILLS_DIR/context-audit"
 fi
 
 # -----------------------------------------------------------------------------

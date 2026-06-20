@@ -153,9 +153,18 @@ if (!(Test-Path "$cliAnythingRepo\.git")) {
 $pluginDst = "$userHome\.claude\plugins\cli-anything"
 if (!(Test-Path $pluginDst)) {
     Copy-Item "$cliAnythingRepo\cli-anything-plugin" $pluginDst -Recurse
-    Write-Host "  [ok] cli-anything plugin installed"
+    Write-Host "  [ok] cli-anything plugin installed for Claude"
 } else {
-    Write-Host "  [skip] cli-anything plugin already installed"
+    Write-Host "  [skip] cli-anything plugin already installed for Claude"
+}
+
+$geminiPluginDst = "$userHome\.gemini\config\skills\cli-anything"
+if (!(Test-Path $geminiPluginDst)) {
+    New-Item -ItemType Directory -Force -Path "$userHome\.gemini\config\skills" | Out-Null
+    Copy-Item "$cliAnythingRepo\cli-anything-plugin" $geminiPluginDst -Recurse
+    Write-Host "  [ok] cli-anything skill installed for Gemini"
+} else {
+    Write-Host "  [skip] cli-anything skill already installed for Gemini"
 }
 
 # Install pre-built harnesses for GIMP and Inkscape
@@ -167,12 +176,45 @@ foreach ($app in @("gimp", "inkscape")) {
     }
 }
 
-# Caveman plugin for Claude Code
+# Plugins/Skills for Claude and Gemini
 Write-Host ""
-Write-Host "==> Installing Claude Code plugins..."
+Write-Host "==> Installing agent skills/plugins..."
+
+# Claude plugins
 bash -c "yes | claude plugin marketplace add JuliusBrussee/caveman 2>/dev/null || true" 2>&1 | Out-Null
 bash -c "yes | claude plugin install caveman@caveman 2>/dev/null || true" 2>&1 | Out-Null
-Write-Host "  [ok] caveman plugin"
+bash -c "yes | claude plugin marketplace add forrestchang/andrej-karpathy-skills 2>/dev/null || true" 2>&1 | Out-Null
+bash -c "yes | claude plugin install andrej-karpathy-skills@karpathy-skills 2>/dev/null || true" 2>&1 | Out-Null
+Write-Host "  [ok] claude plugins"
+
+# Gemini skills
+$geminiSkillsDir = "$userHome\.gemini\config\skills"
+New-Item -ItemType Directory -Force -Path $geminiSkillsDir | Out-Null
+
+$geminiSkills = @(
+    @{ repo = "https://github.com/JuliusBrussee/caveman.git"; name = "caveman" },
+    @{ repo = "https://github.com/forrestchang/andrej-karpathy-skills.git"; name = "karpathy-skills" }
+)
+
+foreach ($skill in $geminiSkills) {
+    $targetDir = "$geminiSkillsDir\$($skill.name)"
+    if (!(Test-Path $targetDir)) {
+        git clone $skill.repo $targetDir 2>&1 | Out-Null
+        Write-Host "  [ok] gemini skill: $($skill.name)"
+    } else {
+        git -C $targetDir pull 2>&1 | Out-Null
+        Write-Host "  [ok] gemini skill updated: $($skill.name)"
+    }
+}
+
+# Local Gemini context-audit skill
+$contextAuditSrc = "$dotfiles\.gemini\skills\context-audit"
+$contextAuditDst = "$userHome\.gemini\config\skills\context-audit"
+if (Test-Path $contextAuditSrc) {
+    if (Test-Path $contextAuditDst) { Remove-Item $contextAuditDst -Recurse -Force }
+    Copy-Item $contextAuditSrc $contextAuditDst -Recurse -Force
+    Write-Host "  [ok] gemini skill: context-audit"
+}
 
 # -----------------------------------------------------------------------------
 # SYMLINK DOTFILES (hard links on Windows)
