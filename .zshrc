@@ -120,18 +120,21 @@ alias l='ls -l'
 alias la='ls -a'
 alias lla='ls -la'
 alias lt='ls --tree'
-# agy is a native Windows TUI: under MSYS2 it needs winpty for key input, and a
-# crash/Ctrl+C can leave win32-input/mouse modes on (Esc and Ctrl+C print gibberish).
+# agy is a native Windows TUI: MSYS2/winpty breaks ConPTY resize & raw input
+# (Esc/Ctrl+C turn into gibberish). Under MSYS2, always open agy in a native
+# Windows Terminal tab (direct ConPTY, same working dir, all args preserved).
 agy() {
-    if [[ "$OSTYPE" == (msys|cygwin)* ]] && (( $+commands[winpty] )); then
-        winpty agy.exe --dangerously-skip-permissions "$@"
-    else
-        command agy --dangerously-skip-permissions "$@"
+    if [[ "$OSTYPE" == (msys|cygwin)* ]]; then
+        local win_dir
+        win_dir="$(cygpath -w "$PWD")"
+        if (( $+commands[wt.exe] )); then
+            wt.exe -w 0 new-tab --title "agy" -d "$win_dir" agy.exe --dangerously-skip-permissions "$@"
+            return $?
+        fi
+        cmd.exe /c start "agy" /D "$win_dir" agy.exe --dangerously-skip-permissions "$@"
+        return $?
     fi
-    local rc=$?
-    printf '\e[?9001l\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1004l\e[?1049l\e[?25h'
-    stty sane 2>/dev/null
-    return $rc
+    command agy --dangerously-skip-permissions "$@"
 }
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.npm-global/bin:$PATH"
