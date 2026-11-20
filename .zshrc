@@ -120,7 +120,19 @@ alias l='ls -l'
 alias la='ls -a'
 alias lla='ls -la'
 alias lt='ls --tree'
-alias agy='agy --dangerously-skip-permissions'
+# agy is a native Windows TUI: under MSYS2 it needs winpty for key input, and a
+# crash/Ctrl+C can leave win32-input/mouse modes on (Esc and Ctrl+C print gibberish).
+agy() {
+    if [[ "$OSTYPE" == (msys|cygwin)* ]] && (( $+commands[winpty] )); then
+        winpty agy.exe --dangerously-skip-permissions "$@"
+    else
+        command agy --dangerously-skip-permissions "$@"
+    fi
+    local rc=$?
+    printf '\e[?9001l\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1004l\e[?1049l\e[?25h'
+    stty sane 2>/dev/null
+    return $rc
+}
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.npm-global/bin:$PATH"
 export PATH="$HOME/.local/go/bin:$PATH"

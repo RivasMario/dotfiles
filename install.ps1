@@ -45,11 +45,11 @@ foreach ($pkg in $packages) {
     }
 }
 
-# Install zsh + tmux via MSYS2 pacman
+# Install zsh + tmux via MSYS2 pacman (winpty: native TUIs like agy need it under MSYS2)
 Write-Host ""
-Write-Host "==> Installing zsh + tmux via MSYS2..."
-& "C:\msys64\usr\bin\pacman.exe" -S --noconfirm zsh tmux *>$null
-Write-Host "  [ok] zsh + tmux"
+Write-Host "==> Installing zsh + tmux + winpty via MSYS2..."
+& "C:\msys64\usr\bin\pacman.exe" -S --needed --noconfirm zsh tmux winpty *>$null
+Write-Host "  [ok] zsh + tmux + winpty"
 
 # -----------------------------------------------------------------------------
 # PATH — add MSYS2, Python, agy, ~/.local/bin, ~/.npm-global permanently
