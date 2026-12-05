@@ -53,6 +53,14 @@ This repo contains **shell and editor configuration only**. Other domains live i
 - If `graphify-out/graph.json` exists, use `graphify query "<concept>"` or `/graphify query` rather than grepping raw source.
 - Run `/graphify .` or `graphify .` to build or refresh the graph.
 
+## Subagent Delegation & Tiered Models (agy, claude, ccr code)
+- **Fan out parallel work:** For multi-target or repetitive tasks (matching multiple libraries, batch scripts, independent file/log audits, parallel sweeps), proactively spawn parallel subagents instead of doing them sequentially in the main context.
+- **Match model tier to the job:**
+  - **Small/fast (`haiku` / `flash_lite`):** read-only searches, log checks, file discovery, and quick summaries.
+  - **Mid (`sonnet` / `flash` / `deepseek-v4-1-flash-uncensored`):** routine coding, decomp/lib-matching loops, test runs, and parallel worker edits.
+  - **High (`opus` / `pro` / `deepseek-v4-pro` / `kimi-k3-1-pro`):** architecture, hard reverse engineering, subtle bugs, and reviewing/coordinating worker results.
+- Keep the main thread lean for coordination and hard reasoning; let worker subagents absorb noisy tool output.
+
 ## Key Files
 - `install.sh`: Linux/macOS bootstrap (multi-distro: dnf, apt, brew; symlinks).
 - `install.ps1`: Windows bootstrap (winget, MSYS2, hard links, Python/npm tooling, user-level PATH).
