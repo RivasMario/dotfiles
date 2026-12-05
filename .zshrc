@@ -210,17 +210,25 @@ ccr() {
 
             local R=$'\033[38;2;255;75;65m'
             local G=$'\033[38;2;255;215;0m'
+            local J=$'\033[38;2;61;220;151m'
             local C=$'\033[38;2;255;235;205m'
+            local D=$'\033[2m'
             local B=$'\033[1m'
             local Z=$'\033[0m'
 
             printf '\n'
-            printf '%s%s        /\\            /\\         %s╔══════════════════════════════════════╗\n' "$R" "$B" "$G"
-            printf '%s%s       ( /   @ @    \\ )          %s║  %s🦀  大闸蟹 · VENICE AI ROUTER      %s║\n' "$R" "$B" "$G" "$R" "$G"
-            printf '%s%s        \\  __| |__  /            %s║  %sModel: %svenice/qwen-4-35b-a3b        %s║\n' "$R" "$B" "$G" "$C" "$G" "$G"
-            printf '%s%s       -/  /"   "\\  \\-           %s║  %sMode:  %sIsolated (claude = Anthropic) %s║\n' "$R" "$B" "$G" "$C" "$R" "$G"
-            printf '%s%s      /-|  \\_____/  |-\\          %s╚══════════════════════════════════════╝\n' "$R" "$B" "$G"
-            printf '%s%s        \\___/   \\___/%s\n\n' "$R" "$B" "$Z"
+            printf '%s%s        /\\            /\\         %s╔══════════════════════════════════════════════╗\n' "$R" "$B" "$G"
+            printf '%s%s       ( /   @ @    \\ )          %s║  %s🦀  大闸蟹 · VENICE AI ROUTER              %s║\n' "$R" "$B" "$G" "$R" "$G"
+            printf '%s%s        \\  __| |__  /            %s║  %sDefault/Sonnet: %sdeepseek-v4-1-flash-uncens  %s║\n' "$R" "$B" "$G" "$C" "$G" "$G"
+            printf '%s%s       -/  /"   "\\  \\-           %s║  %sOpus: %sdeepseek-v4-pro  %sHaiku: %sqwen-4-35b   %s║\n' "$R" "$B" "$G" "$C" "$R" "$C" "$J" "$G"
+            printf '%s%s      /-|  \\_____/  |-\\          %s╚══════════════════════════════════════════════╝\n' "$R" "$B" "$G"
+            printf '%s%s        \\___/   \\___/%s\n' "$R" "$B" "$Z"
+            printf '  %s/model cheat-sheet:%s\n' "$D" "$Z"
+            printf '  %sLOW %s │ %sqwen-4-35b-a3b%s                 %s($0.04/$0.30)%s · Haiku: fast grep, scripts, logs\n' "$J" "$Z" "$C" "$Z" "$D" "$Z"
+            printf '  %sLOW %s │ %sglm-5-3-flash-uncensored%s       %s($0.17/$0.55)%s · Steady agentic tool loops\n' "$J" "$Z" "$C" "$Z" "$D" "$Z"
+            printf '  %sMID %s │ %s%sdeepseek-v4-1-flash-uncensored%s %s($0.33/$1.32)%s · %sDEFAULT%s · Decomp, C/asm, daily RE\n' "$G" "$Z" "$G" "$B" "$Z" "$D" "$Z" "$G" "$Z"
+            printf '  %sHIGH%s │ %s%sdeepseek-v4-pro%s                %s($1.65/$3.30)%s · %sOPUS%s · Hard RE, crypto, structs\n' "$R" "$Z" "$R" "$B" "$Z" "$D" "$Z" "$R" "$Z"
+            printf '  %sHIGH%s │ %skimi-k3-1-pro%s                  %s($2.00/$10.0)%s · Max reasoning (closest to Opus)\n\n' "$R" "$Z" "$C" "$Z" "$D" "$Z"
 
             command ccr "$@"
         } always {
