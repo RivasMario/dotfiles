@@ -192,3 +192,41 @@ export PATH="$HOME/dotfiles/bin:/workspaces/dotfiles/bin:$HOME/.local/bin:$PATH"
 alias antigravity='antigravity --disable-gpu --no-sandbox --enable-features=UseOzonePlatform --ozone-platform=wayland'
 # Added by Antigravity CLI installer
 export PATH="/home/mario/.local/bin:$PATH"
+
+# Custom Chinese Crab + Imperial Red & Gold theme for `ccr code` (Venice AI)
+ccr() {
+    if [[ "${1:l}" == "code" ]]; then
+        {
+            printf '\033]11;#190707\007'
+            printf '\033]10;#fff2dc\007'
+            printf '\033]12;#ffd700\007'
+            printf '\033]4;1;#ff4d4d\007'
+            printf '\033]4;2;#3ddc97\007'
+            printf '\033]4;3;#ffd700\007'
+            printf '\033]4;4;#ff8c42\007'
+            printf '\033]4;5;#ff5e7e\007'
+            printf '\033]4;6;#f4c430\007'
+            printf '\033]0;🦀 大闸蟹 VENICE · Claude Code\007'
+
+            local R=$'\033[38;2;255;75;65m'
+            local G=$'\033[38;2;255;215;0m'
+            local C=$'\033[38;2;255;235;205m'
+            local B=$'\033[1m'
+            local Z=$'\033[0m'
+
+            printf '\n'
+            printf '%s%s        /\\            /\\         %s╔══════════════════════════════════════╗\n' "$R" "$B" "$G"
+            printf '%s%s       ( /   @ @    \\ )          %s║  %s🦀  大闸蟹 · VENICE AI ROUTER      %s║\n' "$R" "$B" "$G" "$R" "$G"
+            printf '%s%s        \\  __| |__  /            %s║  %sModel: %svenice/qwen-4-35b-a3b        %s║\n' "$R" "$B" "$G" "$C" "$G" "$G"
+            printf '%s%s       -/  /"   "\\  \\-           %s║  %sMode:  %sIsolated (claude = Anthropic) %s║\n' "$R" "$B" "$G" "$C" "$R" "$G"
+            printf '%s%s      /-|  \\_____/  |-\\          %s╚══════════════════════════════════════╝\n' "$R" "$B" "$G"
+            printf '%s%s        \\___/   \\___/%s\n\n' "$R" "$B" "$Z"
+
+            command ccr "$@"
+        } always {
+            printf '\033]111\007\033]110\007\033]112\007\033]104\007'
+        }
+    else
+        command ccr "$@"
+    fi
+}

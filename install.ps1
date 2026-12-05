@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # install.ps1 — Mario's dotfiles bootstrap for Windows
 # Run from an elevated PowerShell prompt or with winget available.
 # Tailscale is deliberately not installed on Windows: the homelab is reached
@@ -101,8 +101,9 @@ New-Item -ItemType Directory -Force -Path "$userHome\.npm-global" | Out-Null
 Write-Host ""
 Write-Host "==> Installing npm tools..."
 $npmTools = @(
-    @{ pkg = "@anthropic-ai/claude-code"; cmd = "claude" },
-    @{ pkg = "@google/gemini-cli";        cmd = "gemini" }
+    @{ pkg = "@anthropic-ai/claude-code";        cmd = "claude" },
+    @{ pkg = "@musistudio/claude-code-router";   cmd = "ccr" },
+    @{ pkg = "@google/gemini-cli";               cmd = "gemini" }
 )
 foreach ($tool in $npmTools) {
     if (Get-Command $tool.cmd -ErrorAction SilentlyContinue) {
@@ -252,12 +253,14 @@ Write-Host ""
 Write-Host "==> Linking dotfiles..."
 New-Item -ItemType Directory -Force -Path "$userHome\.config\fastfetch" | Out-Null
 New-Item -ItemType Directory -Force -Path "$userHome\.claude" | Out-Null
+New-Item -ItemType Directory -Force -Path "$userHome\Documents\PowerShell" | Out-Null
 
 $links = @(
     @{ src = "$dotfiles\.tmux.conf";    dst = "$userHome\.tmux.conf" },
     @{ src = "$dotfiles\.tmux-help.txt"; dst = "$userHome\.tmux-help.txt" },
     @{ src = "$dotfiles\.zshrc";        dst = "$userHome\.zshrc" },
     @{ src = "$dotfiles\config\fastfetch\config-pokemon.jsonc"; dst = "$userHome\.config\fastfetch\config-pokemon.jsonc" },
+    @{ src = "$dotfiles\config\powershell\Microsoft.PowerShell_profile.ps1"; dst = "$userHome\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" },
     @{ src = "$dotfiles\.claude\settings.json"; dst = "$userHome\.claude\settings.json" },
     @{ src = "$dotfiles\AGENTS.md";     dst = "$userHome\AGENTS.md" },
     @{ src = "$dotfiles\GEMINI.md";     dst = "$userHome\GEMINI.md" },
@@ -267,6 +270,11 @@ foreach ($link in $links) {
     if (Test-Path $link.dst) { Remove-Item $link.dst -Force }
     New-Item -ItemType HardLink -Path $link.dst -Target $link.src | Out-Null
     Write-Host "  linked: $($link.dst)"
+}
+
+# Install CCR Chinese Crab statusline & isolated dark-ansi theme (no secrets)
+if (Test-Path "$dotfiles\config\ccr\apply-ccr-theme.py") {
+    & $python "$dotfiles\config\ccr\apply-ccr-theme.py"
 }
 
 if ($WithRE -and (Test-Path "$userHome\open-astro-cps\scripts\setup-re.ps1")) {
