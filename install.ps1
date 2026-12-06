@@ -31,8 +31,8 @@ $packages = @(
     @{ id = "calibre.calibre";          name = "Calibre" },
     @{ id = "GIMP.GIMP";               name = "GIMP" },
     @{ id = "Inkscape.Inkscape";        name = "Inkscape" },
-    @{ id = "Anthropic.Claude";         name = "Claude Desktop" },
-    @{ id = "Google.Antigravity";       name = "Antigravity (desktop)" }
+    @{ id = "Anthropic.Claude";         name = "Claude Desktop (standalone app)" },
+    @{ id = "Google.Antigravity";       name = "Antigravity 2.0 (Gemini desktop app, no IDE)" }
 )
 
 $ErrorActionPreference = "Continue"
@@ -279,15 +279,23 @@ $links = @(
     @{ src = "$dotfiles\GEMINI.md";     dst = "$userHome\GEMINI.md" },
     @{ src = "$dotfiles\CLAUDE.md";     dst = "$userHome\CLAUDE.md" }
 )
+# Also link the active PowerShell $PROFILE when Documents is OneDrive-redirected
+if ($PROFILE -and ($PROFILE -ne "$userHome\Documents\PowerShell\Microsoft.PowerShell_profile.ps1")) {
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $PROFILE) | Out-Null
+    $links += @{ src = "$dotfiles\config\powershell\Microsoft.PowerShell_profile.ps1"; dst = $PROFILE }
+}
 foreach ($link in $links) {
     if (Test-Path $link.dst) { Remove-Item $link.dst -Force }
     New-Item -ItemType HardLink -Path $link.dst -Target $link.src | Out-Null
     Write-Host "  linked: $($link.dst)"
 }
 
-# Install CCR Chinese Crab statusline & isolated dark-ansi theme (no secrets)
+# Install CCR Song Celadon & Jade statusline, isolated dark-ansi theme, and Windows Terminal profile (no secrets)
 if (Test-Path "$dotfiles\config\ccr\apply-ccr-theme.py") {
     & $python "$dotfiles\config\ccr\apply-ccr-theme.py"
+}
+if (Test-Path "$dotfiles\config\ccr\install-wt-profile.py") {
+    & $python "$dotfiles\config\ccr\install-wt-profile.py"
 }
 
 if ($WithRE -and (Test-Path "$userHome\open-astro-cps\scripts\setup-re.ps1")) {
@@ -299,10 +307,12 @@ Write-Host ""
 Write-Host "==> Done! Open a new terminal and run: zsh" -ForegroundColor Green
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
-Write-Host "  - Log in to Claude Desktop (Start menu: Claude)"
+Write-Host "  - Log in to Claude Desktop (Start menu: Claude — stays on Anthropic)"
+Write-Host "  - Log in to Antigravity 2.0 (Start menu: Antigravity — standalone Gemini app)"
 Write-Host "  - Log in to Claude Code: claude"
-Write-Host "  - Venice via CCR:        ccr ui -> add provider (https://api.venice.ai/api/v1, key = `$env:VENICE_API_KEY) + Claude Code profile"
-Write-Host "                           then: ccr start; ccr <profile-name>   (config lives in config.sqlite, not config.json)"
+Write-Host "  - Venice via CCR:        ccr ui -> add Venice provider (https://api.venice.ai/api/v1, key = `$env:VENICE_API_KEY)"
+Write-Host "                           set profile 'default-claude-code': name='code', scope='ccr' (isolated), surface='cli' (CLI-only)"
+Write-Host "                           then run: ccr code  (or open '青瓷 Venice · CCR Code' tab in Windows Terminal)"
 Write-Host "  - Log in to Antigravity: agy"
 Write-Host "  - Log in to Gemini CLI:  gemini"
 Write-Host "  - Build knowledge graph: /graphify ."

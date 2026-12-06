@@ -17,26 +17,41 @@ if raw:
 model = (
     data.get("model", {}).get("display_name")
     or data.get("model", {}).get("id")
-    or os.environ.get("ANTHROPIC_MODEL", "venice/qwen-4-35b-a3b")
+    or os.environ.get("ANTHROPIC_MODEL", "venice/deepseek-v4-1-flash-uncensored")
 )
 cwd = data.get("workspace", {}).get("current_dir") or os.getcwd()
 folder = os.path.basename(cwd.rstrip("\\/")) or cwd
 ctx_pct = data.get("context_window", {}).get("used_percentage")
 
-# Imperial Red & Gold ANSI palette
-BG_RED = "\x1b[48;2;155;20;20m"
-FG_GOLD = "\x1b[38;2;255;215;0m"
-FG_RED = "\x1b[38;2;255;90;75m"
-FG_CREAM = "\x1b[38;2;255;235;205m"
+# Song Celadon & Imperial Jade (青瓷翡翠) + Cinnabar Seal ANSI palette
+BG_JADE = "\x1b[48;2;18;92;64m"
+BG_MODEL = "\x1b[48;2;12;42;34m"
+BG_SEAL = "\x1b[48;2;180;42;34m"
+FG_GOLD = "\x1b[38;2;255;215;95m"
+FG_CELADON = "\x1b[38;2;143;211;184m"
+FG_JADE = "\x1b[38;2;64;224;152m"
+FG_CINNABAR = "\x1b[38;2;240;100;80m"
+FG_WHITE = "\x1b[38;2;237;245;240m"
 DIM = "\x1b[2m"
 BOLD = "\x1b[1m"
 RESET = "\x1b[0m"
 
-badge = f"{BG_RED}{FG_GOLD}{BOLD} 🦀 大闸蟹 VENICE {RESET}"
-model_part = f"{FG_GOLD}{BOLD}{model}{RESET}"
-dir_part = f"{FG_CREAM}{folder}{RESET}"
+# Color-code active model pill by tier (HIGH=cinnabar, MID=jade, LOW=celadon)
+m_low = model.lower()
+if any(k in m_low for k in ("pro", "opus", "max", "kimi")):
+    model_fg = FG_CINNABAR
+elif any(k in m_low for k in ("qwen-4-35b", "haiku", "glm-5-3-flash")):
+    model_fg = FG_CELADON
+else:
+    model_fg = FG_JADE
+
+badge = f"{BG_JADE}{FG_GOLD}{BOLD} 🐉 青瓷 · VENICE {RESET}"
+model_part = f"{BG_MODEL}{model_fg}{BOLD} {model} {RESET}"
+dir_part = f"{FG_CELADON}{folder}{RESET}"
 parts = [badge, model_part, dir_part]
 if ctx_pct is not None:
-    parts.append(f"{FG_RED}ctx {int(round(ctx_pct))}%{RESET}")
+    pct = int(round(ctx_pct))
+    pct_color = FG_CINNABAR if pct >= 70 else FG_GOLD
+    parts.append(f"{pct_color}ctx {pct}%{RESET}")
 
 print(f" {DIM}│{RESET} ".join(parts))

@@ -56,6 +56,9 @@ if [ -z "$SKIP_PACKAGES" ]; then
         fi
     elif command -v brew &>/dev/null; then
         brew install tmux zsh fzf fastfetch git node python3 lsd libsecret tailscale
+        # Standalone desktop apps (no IDE): Claude Desktop + Antigravity 2.0 (Gemini)
+        brew install --cask claude 2>/dev/null || true
+        brew install --cask antigravity 2>/dev/null || true
     else
         echo "  [!] No supported package manager found (dnf, apt, brew). Please install requirements manually."
     fi
@@ -160,6 +163,15 @@ export PATH=~/.npm-global/bin:$PATH
 if ! command -v claude &>/dev/null; then
     echo "==> Installing Claude Code..."
     npm install -g @anthropic-ai/claude-code
+fi
+
+if ! command -v ccr &>/dev/null; then
+    echo "==> Installing Claude Code Router (ccr)..."
+    npm install -g @musistudio/claude-code-router || true
+fi
+
+if [ -f "$DOTFILES/config/ccr/apply-ccr-theme.py" ] && command -v python3 &>/dev/null; then
+    python3 "$DOTFILES/config/ccr/apply-ccr-theme.py" || true
 fi
 
 if ! command -v agy &>/dev/null; then

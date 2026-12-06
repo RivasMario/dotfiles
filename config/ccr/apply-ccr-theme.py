@@ -30,10 +30,11 @@ def main() -> int:
     if os.path.exists(settings_path):
         with open(settings_path, "r", encoding="utf-8") as f:
             data = json.load(f)
+        cmd_script = dst_script.replace("\\", "/")
         data["theme"] = "dark-ansi"
         data["statusLine"] = {
             "type": "command",
-            "command": f'python "{dst_script}"',
+            "command": f'python "{cmd_script}"',
         }
         with open(settings_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)

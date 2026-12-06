@@ -193,42 +193,43 @@ alias antigravity='antigravity --disable-gpu --no-sandbox --enable-features=UseO
 # Added by Antigravity CLI installer
 export PATH="/home/mario/.local/bin:$PATH"
 
-# Custom Chinese Crab + Imperial Red & Gold theme for `ccr code` (Venice AI)
+# Song Celadon & Imperial Jade (青瓷翡翠) theme for `ccr code` (Venice AI)
 ccr() {
     if [[ "${1:l}" == "code" ]]; then
         {
-            printf '\033]11;#190707\007'
-            printf '\033]10;#fff2dc\007'
-            printf '\033]12;#ffd700\007'
-            printf '\033]4;1;#ff4d4d\007'
-            printf '\033]4;2;#3ddc97\007'
-            printf '\033]4;3;#ffd700\007'
-            printf '\033]4;4;#ff8c42\007'
-            printf '\033]4;5;#ff5e7e\007'
-            printf '\033]4;6;#f4c430\007'
-            printf '\033]0;🦀 大闸蟹 VENICE · Claude Code\007'
+            printf '\033]11;#071714\007'
+            printf '\033]10;#edf5f0\007'
+            printf '\033]12;#d4af37\007'
+            printf '\033]4;1;#e05a47\007'
+            printf '\033]4;2;#2ec27e\007'
+            printf '\033]4;3;#d4af37\007'
+            printf '\033]4;4;#5ca4a9\007'
+            printf '\033]4;5;#c98bb9\007'
+            printf '\033]4;6;#8fd3b8\007'
+            printf '\033]0;🐉 青瓷 · VENICE AI (DeepSeek)\007'
 
-            local R=$'\033[38;2;255;75;65m'
-            local G=$'\033[38;2;255;215;0m'
-            local J=$'\033[38;2;61;220;151m'
-            local C=$'\033[38;2;255;235;205m'
+            local CL=$'\033[38;2;143;211;184m'
+            local JD=$'\033[38;2;46;194;126m'
+            local GD=$'\033[38;2;212;175;55m'
+            local CN=$'\033[38;2;224;90;71m'
+            local WH=$'\033[38;2;237;245;240m'
+            local BG_SEAL=$'\033[48;2;180;42;34m'
             local D=$'\033[2m'
             local B=$'\033[1m'
             local Z=$'\033[0m'
 
             printf '\n'
-            printf '%s%s        /\\            /\\         %s╔══════════════════════════════════════════════╗\n' "$R" "$B" "$G"
-            printf '%s%s       ( /   @ @    \\ )          %s║  %s🦀  大闸蟹 · VENICE AI ROUTER              %s║\n' "$R" "$B" "$G" "$R" "$G"
-            printf '%s%s        \\  __| |__  /            %s║  %sDefault/Sonnet: %sdeepseek-v4-1-flash-uncens  %s║\n' "$R" "$B" "$G" "$C" "$G" "$G"
-            printf '%s%s       -/  /"   "\\  \\-           %s║  %sOpus: %sdeepseek-v4-pro  %sHaiku: %sqwen-4-35b   %s║\n' "$R" "$B" "$G" "$C" "$R" "$C" "$J" "$G"
-            printf '%s%s      /-|  \\_____/  |-\\          %s╚══════════════════════════════════════════════╝\n' "$R" "$B" "$G"
-            printf '%s%s        \\___/   \\___/%s\n' "$R" "$B" "$Z"
+            printf '%s%s         ╭──────╮        %s╔══════════════════════════════════════════════╗\n' "$CL" "$B" "$GD"
+            printf '%s%s        ╭╯ %s青瓷%s ╰╮       %s║ %s%s%s 印 %s %s%s青瓷翡翠 · VENICE AI ROUTER           %s║\n' "$CL" "$B" "$GD" "$CL" "$GD" "$BG_SEAL" "$WH" "$B" "$Z" "$CL" "$B" "$GD"
+            printf '%s%s        │  %s╭──╮%s  │       %s║ %sDefault/Sonnet: %s%sdeepseek-v4-1-flash-uncens%s  %s║\n' "$CL" "$B" "$JD" "$CL" "$GD" "$WH" "$JD" "$B" "$Z" "$GD"
+            printf '%s%s        ╰╮ %s╰──╯%s ╭╯       %s║ %sOpus: %s%sdeepseek-v4-pro%s  %sHaiku: %sqwen-4-35b%s   %s║\n' "$CL" "$B" "$JD" "$CL" "$GD" "$WH" "$CN" "$B" "$Z" "$WH" "$CL" "$Z" "$GD"
+            printf '%s%s         ╰──────╯        %s╚══════════════════════════════════════════════╝%s\n' "$CL" "$B" "$GD" "$Z"
             printf '  %s/model cheat-sheet:%s\n' "$D" "$Z"
-            printf '  %sLOW %s │ %sqwen-4-35b-a3b%s                 %s($0.04/$0.30)%s · Haiku: fast grep, scripts, logs\n' "$J" "$Z" "$C" "$Z" "$D" "$Z"
-            printf '  %sLOW %s │ %sglm-5-3-flash-uncensored%s       %s($0.17/$0.55)%s · Steady agentic tool loops\n' "$J" "$Z" "$C" "$Z" "$D" "$Z"
-            printf '  %sMID %s │ %s%sdeepseek-v4-1-flash-uncensored%s %s($0.33/$1.32)%s · %sDEFAULT%s · Decomp, C/asm, daily RE\n' "$G" "$Z" "$G" "$B" "$Z" "$D" "$Z" "$G" "$Z"
-            printf '  %sHIGH%s │ %s%sdeepseek-v4-pro%s                %s($1.65/$3.30)%s · %sOPUS%s · Hard RE, crypto, structs\n' "$R" "$Z" "$R" "$B" "$Z" "$D" "$Z" "$R" "$Z"
-            printf '  %sHIGH%s │ %skimi-k3-1-pro%s                  %s($2.00/$10.0)%s · Max reasoning (closest to Opus)\n\n' "$R" "$Z" "$C" "$Z" "$D" "$Z"
+            printf '  %sLOW %s │ %sqwen-4-35b-a3b%s                 %s($0.04/$0.30)%s · Haiku: fast grep, scripts, logs\n' "$CL" "$Z" "$WH" "$Z" "$D" "$Z"
+            printf '  %sLOW %s │ %sglm-5-3-flash-uncensored%s       %s($0.17/$0.55)%s · Steady agentic tool loops\n' "$CL" "$Z" "$WH" "$Z" "$D" "$Z"
+            printf '  %sMID %s │ %s%sdeepseek-v4-1-flash-uncensored%s %s($0.33/$1.32)%s · %sDEFAULT%s · Decomp, C/asm, daily RE\n' "$JD" "$Z" "$JD" "$B" "$Z" "$D" "$Z" "$JD" "$Z"
+            printf '  %sHIGH%s │ %s%sdeepseek-v4-pro%s                %s($1.65/$3.30)%s · %sOPUS%s · Hard RE, crypto, structs\n' "$CN" "$Z" "$CN" "$B" "$Z" "$D" "$Z" "$CN" "$Z"
+            printf '  %sHIGH%s │ %skimi-k3-1-pro%s                  %s($2.00/$10.0)%s · Max reasoning (closest to Opus)\n\n' "$GD" "$Z" "$WH" "$Z" "$D" "$Z"
 
             command ccr "$@"
         } always {
