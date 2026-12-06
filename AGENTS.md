@@ -10,7 +10,7 @@ Canonical, tool-neutral rules for every agent in this workspace (**Antigravity `
 - **Tools & Runtimes:**
   - Python 3.12+ (managed in user profile on Windows, distro on Linux)
   - Node.js 22 (uses `~/.npm-global` prefix without `sudo`)
-  - AI Assistants: **Antigravity (`agy`)**, **Claude Code (`claude`)**, **Gemini CLI (`gemini`)**
+  - AI Assistants: **Antigravity (`agy` + desktop app)**, **Claude Code (`claude`)**, **Claude Desktop**, **Gemini CLI (`gemini`)**, **Claude Code Router (`ccr code`, Venice AI backend)**
   - Tooling & Extensions: **Graphify (`graphifyy`)**, **Caveman**, **CLI-Anything**
   - Reverse engineering: **REA** (MCP, "Reverse Engineer Anything" — binaries/apps/runtime). Upstream [morluto/rea](https://github.com/morluto/rea); cloned at `~/rea`. Install deps there with `npx rea-agents setup`; wire the MCP server per-machine (keep its config out of this repo). Useful for the `open-astro-cps` DLL disassembly work.
 

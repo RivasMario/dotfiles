@@ -30,12 +30,15 @@ $packages = @(
     @{ id = "OpenJS.NodeJS.22";         name = "Node.js 22" },
     @{ id = "calibre.calibre";          name = "Calibre" },
     @{ id = "GIMP.GIMP";               name = "GIMP" },
-    @{ id = "Inkscape.Inkscape";        name = "Inkscape" }
+    @{ id = "Inkscape.Inkscape";        name = "Inkscape" },
+    @{ id = "Anthropic.Claude";         name = "Claude Desktop" },
+    @{ id = "Google.Antigravity";       name = "Antigravity (desktop)" }
 )
 
 $ErrorActionPreference = "Continue"
 foreach ($pkg in $packages) {
-    $installed = winget list --id $pkg.id --accept-source-agreements 2>$null | Select-String $pkg.id
+    # -e: exact id match, so Anthropic.Claude is not satisfied by Anthropic.ClaudeCode
+    $installed = winget list --id $pkg.id -e --accept-source-agreements 2>$null | Select-String $pkg.id
     if ($installed) {
         Write-Host "  [skip] $($pkg.name) already installed"
     } else {
@@ -43,6 +46,16 @@ foreach ($pkg in $packages) {
         winget install --id $pkg.id -e --silent --accept-package-agreements --accept-source-agreements *>$null
         Write-Host "  [ok] $($pkg.name)"
     }
+}
+
+# Antigravity CLI (agy): may already exist from Google's own installer in
+# %LOCALAPPDATA%\agy\bin, which winget does not track, so check the command first
+if ((Get-Command agy -ErrorAction SilentlyContinue) -or (Test-Path "$userHome\AppData\Local\agy\bin\agy.exe")) {
+    Write-Host "  [skip] Antigravity CLI (agy) already installed"
+} else {
+    Write-Host "  [install] Antigravity CLI (agy)..."
+    winget install --id Google.AntigravityCLI -e --silent --accept-package-agreements --accept-source-agreements *>$null
+    Write-Host "  [ok] Antigravity CLI (agy)"
 }
 
 # Install zsh + tmux via MSYS2 pacman (winpty: native TUIs like agy need it under MSYS2)
@@ -286,7 +299,9 @@ Write-Host ""
 Write-Host "==> Done! Open a new terminal and run: zsh" -ForegroundColor Green
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
+Write-Host "  - Log in to Claude Desktop (Start menu: Claude)"
 Write-Host "  - Log in to Claude Code: claude"
+Write-Host "  - Venice via CCR:        ccr code (put Venice key in %APPDATA%\claude-code-router\config.json)"
 Write-Host "  - Log in to Antigravity: agy"
 Write-Host "  - Log in to Gemini CLI:  gemini"
 Write-Host "  - Build knowledge graph: /graphify ."
