@@ -115,7 +115,7 @@ Write-Host ""
 Write-Host "==> Installing npm tools..."
 $npmTools = @(
     @{ pkg = "@anthropic-ai/claude-code";        cmd = "claude" },
-    @{ pkg = "@musistudio/claude-code-router";   cmd = "ccr" },
+    @{ pkg = "@musistudio/claude-code-router@3.1.6"; cmd = "ccr" },
     @{ pkg = "@google/gemini-cli";               cmd = "gemini" }
 )
 foreach ($tool in $npmTools) {
@@ -291,8 +291,15 @@ foreach ($link in $links) {
 }
 
 # Install CCR Song Celadon & Jade statusline, isolated dark-ansi theme, and Windows Terminal profile (no secrets)
+# DeepInfra provider + `code` profile; asks for the key only if not set up yet
+if (Test-Path "$dotfiles\config\ccr\use-deepinfra.py") {
+    & $python "$dotfiles\config\ccr\use-deepinfra.py" --if-needed
+}
 if (Test-Path "$dotfiles\config\ccr\apply-ccr-theme.py") {
     & $python "$dotfiles\config\ccr\apply-ccr-theme.py"
+}
+if (Test-Path "$dotfiles\config\ccr\sync-ccr-profile.py") {
+    & $python "$dotfiles\config\ccr\sync-ccr-profile.py"
 }
 if (Test-Path "$dotfiles\config\ccr\install-wt-profile.py") {
     & $python "$dotfiles\config\ccr\install-wt-profile.py"
@@ -310,9 +317,8 @@ Write-Host "Next steps:" -ForegroundColor Yellow
 Write-Host "  - Log in to Claude Desktop (Start menu: Claude — stays on Anthropic)"
 Write-Host "  - Log in to Antigravity 2.0 (Start menu: Antigravity — standalone Gemini app)"
 Write-Host "  - Log in to Claude Code: claude"
-Write-Host "  - Venice via CCR:        ccr ui -> add Venice provider (https://api.venice.ai/api/v1, key = `$env:VENICE_API_KEY)"
-Write-Host "                           set profile 'default-claude-code': name='code', scope='ccr' (isolated), surface='cli' (CLI-only)"
-Write-Host "                           then run: ccr code  (or open '青瓷 Venice · CCR Code' tab in Windows Terminal)"
+Write-Host "  - DeepInfra via CCR:     run: ccr code  (or open the CCR Code tab in Windows Terminal)"
+Write-Host "                           if the key step was skipped: python $dotfiles\config\ccr\use-deepinfra.py"
 Write-Host "  - Log in to Antigravity: agy"
 Write-Host "  - Log in to Gemini CLI:  gemini"
 Write-Host "  - Build knowledge graph: /graphify ."

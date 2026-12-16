@@ -167,11 +167,14 @@ fi
 
 if ! command -v ccr &>/dev/null; then
     echo "==> Installing Claude Code Router (ccr)..."
-    npm install -g @musistudio/claude-code-router || true
+    npm install -g @musistudio/claude-code-router@3.1.6 || true
 fi
 
-if [ -f "$DOTFILES/config/ccr/apply-ccr-theme.py" ] && command -v python3 &>/dev/null; then
-    python3 "$DOTFILES/config/ccr/apply-ccr-theme.py" || true
+# DeepInfra provider + `code` profile, status bar, then plugins/skills/agents for ccr code
+if command -v ccr &>/dev/null && command -v python3 &>/dev/null; then
+    for script in "use-deepinfra.py --if-needed" "apply-ccr-theme.py" "sync-ccr-profile.py"; do
+        python3 "$DOTFILES/config/ccr/"$script || true
+    done
 fi
 
 if ! command -v agy &>/dev/null; then

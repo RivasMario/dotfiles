@@ -9,3 +9,4 @@ nohup.out
 tailscaled.state
 MISSION_*.md
 .claw/
+__pycache__/

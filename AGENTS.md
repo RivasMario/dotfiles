@@ -10,7 +10,7 @@ Canonical, tool-neutral rules for every agent in this workspace (**Antigravity `
 - **Tools & Runtimes:**
   - Python 3.12+ (managed in user profile on Windows, distro on Linux)
   - Node.js 22 (uses `~/.npm-global` prefix without `sudo`)
-  - AI Assistants: **Antigravity (`agy` + desktop app)**, **Claude Code (`claude`)**, **Claude Desktop**, **Gemini CLI (`gemini`)**, **Claude Code Router (`ccr code`, Venice AI backend)**
+  - AI Assistants: **Antigravity (`agy` + desktop app)**, **Claude Code (`claude`)**, **Claude Desktop**, **Gemini CLI (`gemini`)**, **Claude Code Router (`ccr code`, DeepInfra backend)**
   - Tooling & Extensions: **Graphify (`graphifyy`)**, **Caveman**, **CLI-Anything**
   - Reverse engineering: **REA** (MCP, "Reverse Engineer Anything" — binaries/apps/runtime). Upstream [morluto/rea](https://github.com/morluto/rea); cloned at `~/rea`. Install deps there with `npx rea-agents setup`; wire the MCP server per-machine (keep its config out of this repo). Useful for the `open-astro-cps` DLL disassembly work.
 
@@ -58,8 +58,8 @@ This repo contains **shell and editor configuration only**. Other domains live i
 - **Fan out parallel work:** For multi-target or repetitive tasks (matching multiple libraries, batch scripts, independent file/log audits, parallel sweeps), proactively spawn parallel subagents instead of doing them sequentially in the main context.
 - **Match model tier to the job:**
   - **Small/fast (`haiku` / `flash_lite`):** read-only searches, log checks, file discovery, and quick summaries.
-  - **Mid (`sonnet` / `flash` / `deepseek-v4-1-flash-uncensored`):** routine coding, decomp/lib-matching loops, test runs, and parallel worker edits.
-  - **High (`opus` / `pro` / `deepseek-v4-pro` / `kimi-k3-1-pro`):** architecture, hard reverse engineering, subtle bugs, and reviewing/coordinating worker results.
+  - **Mid (`sonnet` / `flash` / `DeepSeek-V4.1-Flash`):** routine coding, decomp/lib-matching loops, test runs, and parallel worker edits.
+  - **High (`opus` / `pro` / `Kimi-K3.1-Pro`):** architecture, hard reverse engineering, subtle bugs, and reviewing/coordinating worker results.
 - Keep the main thread lean for coordination and hard reasoning; let worker subagents absorb noisy tool output.
 
 ## Key Files

@@ -17,7 +17,7 @@ if raw:
 model = (
     data.get("model", {}).get("display_name")
     or data.get("model", {}).get("id")
-    or os.environ.get("ANTHROPIC_MODEL", "venice/deepseek-v4-1-flash-uncensored")
+    or os.environ.get("ANTHROPIC_MODEL", "deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214")
 )
 cwd = data.get("workspace", {}).get("current_dir") or os.getcwd()
 folder = os.path.basename(cwd.rstrip("\\/")) or cwd
@@ -45,7 +45,7 @@ elif any(k in m_low for k in ("qwen-4-35b", "haiku", "glm-5-3-flash")):
 else:
     model_fg = FG_JADE
 
-badge = f"{BG_JADE}{FG_GOLD}{BOLD} 🐉 青瓷 · VENICE {RESET}"
+badge = f"{BG_JADE}{FG_GOLD}{BOLD} 🐉 青瓷 · DEEPINFRA {RESET}"
 model_part = f"{BG_MODEL}{model_fg}{BOLD} {model} {RESET}"
 dir_part = f"{FG_CELADON}{folder}{RESET}"
 parts = [badge, model_part, dir_part]

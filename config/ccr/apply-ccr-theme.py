@@ -11,7 +11,7 @@ import sys
 def get_ccr_dir() -> str:
     if os.name == "nt":
         return os.path.join(os.environ.get("APPDATA", ""), "claude-code-router")
-    return os.path.join(os.path.expanduser("~"), ".config", "claude-code-router")
+    return os.path.join(os.path.expanduser("~"), ".claude-code-router")
 
 
 def main() -> int:

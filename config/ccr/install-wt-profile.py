@@ -41,7 +41,7 @@ PROFILE = {
     "startingDirectory": "%USERPROFILE%",
     "colorScheme": SCHEME_NAME,
     "tabColor": "#1a854e",
-    "tabTitle": "🐉 青瓷 · VENICE",
+    "tabTitle": "🐉 青瓷 · DEEPINFRA",
     "hidden": False,
 }
 
