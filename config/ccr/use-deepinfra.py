@@ -47,6 +47,7 @@ def apply(url, key):
             cfg["Providers"] = [p for p in cfg["Providers"] if p["name"] != "deepinfra"]
             cfg["Providers"].append({"name": "deepinfra", "api_base_url": url, "api_key": key,
                                      "models": MODELS, "enabled": True})
+            cfg["preferredProvider"] = "deepinfra"
             profile = cfg.setdefault("profile", {})
             profile["enabled"] = True
             profiles = profile.setdefault("profiles", [])
