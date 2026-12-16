@@ -36,7 +36,7 @@ SCHEME = {
 
 PROFILE = {
     "guid": PROFILE_GUID,
-    "name": "青瓷 Venice · CCR Code",
+    "name": "青瓷 DeepInfra · CCR Code",
     "commandline": "pwsh.exe -NoExit -Command \"ccr code\"",
     "startingDirectory": "%USERPROFILE%",
     "colorScheme": SCHEME_NAME,
