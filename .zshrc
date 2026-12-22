@@ -120,8 +120,26 @@ alias l='ls -l'
 alias la='ls -a'
 alias lla='ls -la'
 alias lt='ls --tree'
+# agy is a native Windows TUI: MSYS2/winpty breaks ConPTY resize & raw input
+# (Esc/Ctrl+C turn into gibberish). Under MSYS2, always open agy in a native
+# Windows Terminal tab (direct ConPTY, same working dir, all args preserved).
+agy() {
+    if [[ "$OSTYPE" == (msys|cygwin)* ]]; then
+        local win_dir
+        win_dir="$(cygpath -w "$PWD")"
+        if (( $+commands[wt.exe] )); then
+            wt.exe -w 0 new-tab --title "agy" -d "$win_dir" agy.exe --dangerously-skip-permissions "$@"
+            return $?
+        fi
+        cmd.exe /c start "agy" /D "$win_dir" agy.exe --dangerously-skip-permissions "$@"
+        return $?
+    fi
+    command agy --dangerously-skip-permissions "$@"
+}
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.npm-global/bin:$PATH"
+export PATH="$HOME/.local/go/bin:$PATH"
+
 
 # Dotfiles reminder — nags if no commit in 7+ days
 _dotfiles_reminder() {
@@ -142,8 +160,8 @@ alias aider-remote="export OLLAMA_API_BASE=http://100.81.194.15:30068 && aider -
 
 
 # Gemma aliases for Base Star
-alias aider-gemma="export OLLAMA_API_BASE=http://192.168.0.203:30068 && aider --model ollama_chat/gemma4:e4b"
-alias aider-gemma-remote="export OLLAMA_API_BASE=http://100.81.194.15:30068 && aider --model ollama_chat/gemma4:e4b"
+alias aider-gemma="export OLLAMA_API_BASE=http://192.168.0.203:30068 && aider --model ollama_chat/gemma3n:e4b"
+alias aider-gemma-remote="export OLLAMA_API_BASE=http://100.81.194.15:30068 && aider --model ollama_chat/gemma3n:e4b"
 
 
 # Tmux helpers
@@ -168,3 +186,56 @@ done
 unset HL
 
 export PATH="$HOME/dotfiles/bin:/workspaces/dotfiles/bin:$HOME/.local/bin:$PATH"
+. "$HOME/.cargo/env"
+
+# Antigravity stability alias on Fedora/Wayland
+alias antigravity='antigravity --disable-gpu --no-sandbox --enable-features=UseOzonePlatform --ozone-platform=wayland'
+# Added by Antigravity CLI installer
+export PATH="/home/mario/.local/bin:$PATH"
+
+# Song Celadon & Imperial Jade (青瓷翡翠) theme for `ccr code` (DeepInfra)
+ccr() {
+    if [[ "${1:l}" == "code" ]]; then
+        {
+            printf '\033]11;#071714\007'
+            printf '\033]10;#edf5f0\007'
+            printf '\033]12;#d4af37\007'
+            printf '\033]4;1;#e05a47\007'
+            printf '\033]4;2;#2ec27e\007'
+            printf '\033]4;3;#d4af37\007'
+            printf '\033]4;4;#5ca4a9\007'
+            printf '\033]4;5;#c98bb9\007'
+            printf '\033]4;6;#8fd3b8\007'
+            printf '\033]0;🐉 青瓷 · DEEPINFRA (DeepSeek)\007'
+
+            local CL=$'\033[38;2;143;211;184m'
+            local JD=$'\033[38;2;46;194;126m'
+            local GD=$'\033[38;2;212;175;55m'
+            local CN=$'\033[38;2;224;90;71m'
+            local WH=$'\033[38;2;237;245;240m'
+            local BG_SEAL=$'\033[48;2;180;42;34m'
+            local D=$'\033[2m'
+            local B=$'\033[1m'
+            local Z=$'\033[0m'
+
+            printf '\n'
+            printf '%s%s         ╭──────╮        %s╔══════════════════════════════════════════════╗\n' "$CL" "$B" "$GD"
+            printf '%s%s        ╭╯ %s青瓷%s ╰╮       %s║ %s%s%s 印 %s %s%s青瓷翡翠 · DEEPINFRA ROUTER           %s║\n' "$CL" "$B" "$GD" "$CL" "$GD" "$BG_SEAL" "$WH" "$B" "$Z" "$CL" "$B" "$GD"
+            printf '%s%s        │  %s╭──╮%s  │       %s║ %sDefault/Sonnet: %s%sDeepSeek-V4.1-Flash-1214%s    %s║\n' "$CL" "$B" "$JD" "$CL" "$GD" "$WH" "$JD" "$B" "$Z" "$GD"
+            printf '%s%s        ╰╮ %s╰──╯%s ╭╯       %s║ %sOpus: %s%sKimi-K3.1-Pro%s    %sHaiku: %sqwen-4-35b%s   %s║\n' "$CL" "$B" "$JD" "$CL" "$GD" "$WH" "$CN" "$B" "$Z" "$WH" "$CL" "$Z" "$GD"
+            printf '%s%s         ╰──────╯        %s╚══════════════════════════════════════════════╝%s\n' "$CL" "$B" "$GD" "$Z"
+            printf '  %s/model cheat-sheet:%s\n' "$D" "$Z"
+            printf '  %sLOW %s │ %sQwen4-35B-A3B%s                  %s($0.06/$0.36)%s · Haiku: fast grep, scripts, logs\n' "$CL" "$Z" "$WH" "$Z" "$D" "$Z"
+            printf '  %sLOW %s │ %sGLM-5.3-Flash%s                  %s($0.15/$0.50)%s · Steady agentic tool loops\n' "$CL" "$Z" "$WH" "$Z" "$D" "$Z"
+            printf '  %sMID %s │ %s%sDeepSeek-V4.1-Flash-1214%s       %s($0.098/$0.294)%s · %sDEFAULT%s · Decomp, C/asm, daily RE\n' "$JD" "$Z" "$JD" "$B" "$Z" "$D" "$Z" "$JD" "$Z"
+            printf '  %sHIGH%s │ %s%sDeepSeek-V4-Pro-0813%s           %s($1.30/$2.60)%s · Backup only\n' "$CN" "$Z" "$CN" "$B" "$Z" "$D" "$Z"
+            printf '  %sHIGH%s │ %sKimi-K3.1-Pro%s                  %s($1.90/$9.50)%s · OPUS · Only when stuck\n\n' "$GD" "$Z" "$WH" "$Z" "$D" "$Z"
+
+            command ccr "$@"
+        } always {
+            printf '\033]111\007\033]110\007\033]112\007\033]104\007'
+        }
+    else
+        command ccr "$@"
+    fi
+}

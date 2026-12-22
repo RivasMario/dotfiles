@@ -25,11 +25,11 @@ if [ -z "$SKIP_PACKAGES" ]; then
     echo "==> Installing packages..."
     if command -v dnf &>/dev/null; then
         sudo dnf install -y \
-            tmux zsh fzf fastfetch git curl nodejs npm python3 lsd libsecret tailscale sshpass
+            tmux zsh fzf fastfetch git curl nodejs npm python3 python3-pip lsd libsecret tailscale sshpass
     elif command -v apt-get &>/dev/null; then
         sudo apt-get update
         sudo apt-get install -y \
-            tmux zsh fzf git curl nodejs npm python3 libsecret-1-0 sshpass || true
+            tmux zsh fzf git curl nodejs npm python3 python3-pip python3-venv libsecret-1-0 sshpass || true
         # fastfetch and lsd not in standard apt repos — install separately
         if ! command -v fastfetch &>/dev/null; then
             FASTFETCH_DEB=$(mktemp --suffix=.deb)
@@ -56,6 +56,9 @@ if [ -z "$SKIP_PACKAGES" ]; then
         fi
     elif command -v brew &>/dev/null; then
         brew install tmux zsh fzf fastfetch git node python3 lsd libsecret tailscale
+        # Standalone desktop apps (no IDE): Claude Desktop + Antigravity 2.0 (Gemini)
+        brew install --cask claude 2>/dev/null || true
+        brew install --cask antigravity 2>/dev/null || true
     else
         echo "  [!] No supported package manager found (dnf, apt, brew). Please install requirements manually."
     fi
@@ -133,6 +136,7 @@ link() {
 mkdir -p "$HOME/.config/fastfetch"
 mkdir -p "$HOME/.ssh"
 mkdir -p "$HOME/.claude"
+mkdir -p "$HOME/.gemini/config"
 
 link "$DOTFILES/.tmux.conf"                              "$HOME/.tmux.conf"
 link "$DOTFILES/.tmux-help.txt"                          "$HOME/.tmux-help.txt"
@@ -140,6 +144,10 @@ link "$DOTFILES/.zshrc"                                  "$HOME/.zshrc"
 link "$DOTFILES/config/fastfetch/config-pokemon.jsonc"   "$HOME/.config/fastfetch/config-pokemon.jsonc"
 link "$DOTFILES/config/ssh/config"                       "$HOME/.ssh/config"
 link "$DOTFILES/.claude/settings.json"                   "$HOME/.claude/settings.json"
+link "$DOTFILES/AGENTS.md"                               "$HOME/AGENTS.md"
+link "$DOTFILES/GEMINI.md"                               "$HOME/GEMINI.md"
+link "$DOTFILES/CLAUDE.md"                               "$HOME/CLAUDE.md"
+
 
 # -----------------------------------------------------------------------------
 # NPM GLOBAL PREFIX
@@ -150,45 +158,77 @@ npm config set prefix '~/.npm-global'
 export PATH=~/.npm-global/bin:$PATH
 
 # -----------------------------------------------------------------------------
-# TOOLS (Claude, Gemini)
+# TOOLS (Claude, Antigravity, Graphify)
 # -----------------------------------------------------------------------------
 if ! command -v claude &>/dev/null; then
     echo "==> Installing Claude Code..."
     npm install -g @anthropic-ai/claude-code
 fi
 
-if ! command -v gemini &>/dev/null; then
-    echo "==> Installing Gemini CLI..."
-    npm install -g @google/gemini-cli
+if ! command -v ccr &>/dev/null; then
+    echo "==> Installing Claude Code Router (ccr)..."
+    npm install -g @musistudio/claude-code-router@3.1.6 || true
 fi
 
-# Plugins/Extensions
+# DeepInfra provider + `code` profile, status bar, then plugins/skills/agents for ccr code
+if command -v ccr &>/dev/null && command -v python3 &>/dev/null; then
+    for script in "use-deepinfra.py --if-needed" "apply-ccr-theme.py" "sync-ccr-profile.py"; do
+        python3 "$DOTFILES/config/ccr/"$script || true
+    done
+fi
+
+if ! command -v agy &>/dev/null; then
+    echo "==> Installing Antigravity CLI..."
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+fi
+
+# Graphify (codebase knowledge graph)
+if ! python3 -c "import graphify" &>/dev/null; then
+    echo "==> Installing Graphify..."
+    python3 -m pip install --user graphifyy 2>/dev/null || pip install --user graphifyy 2>/dev/null || pipx install graphifyy 2>/dev/null || true
+fi
+
+# -----------------------------------------------------------------------------
+# AI ASSISTANT PLUGINS & SKILLS
+# -----------------------------------------------------------------------------
+echo "==> Installing AI Assistant plugins & skills..."
+
+# Caveman plugin
 if command -v claude &>/dev/null; then
     yes | claude plugin marketplace add JuliusBrussee/caveman 2>/dev/null || true
     yes | claude plugin install caveman@caveman 2>/dev/null || true
-    yes | claude plugin marketplace add forrestchang/andrej-karpathy-skills 2>/dev/null || true
-    yes | claude plugin install andrej-karpathy-skills@karpathy-skills 2>/dev/null || true
+fi
+if command -v agy &>/dev/null; then
+    yes | agy extensions install https://github.com/JuliusBrussee/caveman 2>/dev/null || true
 fi
 
-# Gemini skills
-GEMINI_SKILLS_DIR="$HOME/.gemini/config/skills"
-mkdir -p "$GEMINI_SKILLS_DIR"
+# Skills: shared skills/ go to every agent, then .claude/skills and .gemini/skills
+# overlay tool-specific skills (or override a shared one of the same name)
+mkdir -p "$HOME/.claude/skills" "$HOME/.gemini/config/skills" "$HOME/.gemini/skills" "$HOME/.claude/plugins" "$HOME/.gemini/config/plugins"
 
-if [ ! -d "$GEMINI_SKILLS_DIR/caveman" ]; then
-    git clone https://github.com/JuliusBrussee/caveman.git "$GEMINI_SKILLS_DIR/caveman" 2>/dev/null || true
-else
-    git -C "$GEMINI_SKILLS_DIR/caveman" pull 2>/dev/null || true
-fi
+install_skills() {
+    local src="$1"; shift
+    [ -d "$src" ] || return 0
+    for skill_dir in "$src"/*; do
+        [ -d "$skill_dir" ] || continue
+        skill="$(basename "$skill_dir")"
+        for target in "$@"; do
+            rm -rf "$target/$skill"
+            cp -r "$skill_dir" "$target/$skill"
+        done
+        echo "  [ok] $skill skill ($(basename "$(dirname "$src")")/$(basename "$src"))"
+    done
+}
+install_skills "$DOTFILES/skills"         "$HOME/.claude/skills" "$HOME/.gemini/config/skills" "$HOME/.gemini/skills"
+install_skills "$DOTFILES/.claude/skills" "$HOME/.claude/skills"
+install_skills "$DOTFILES/.gemini/skills" "$HOME/.gemini/config/skills" "$HOME/.gemini/skills"
 
-if [ ! -d "$GEMINI_SKILLS_DIR/karpathy-skills" ]; then
-    git clone https://github.com/forrestchang/andrej-karpathy-skills.git "$GEMINI_SKILLS_DIR/karpathy-skills" 2>/dev/null || true
-else
-    git -C "$GEMINI_SKILLS_DIR/karpathy-skills" pull 2>/dev/null || true
-fi
-
-if [ -d "$DOTFILES/.gemini/skills/context-audit" ]; then
-    rm -rf "$GEMINI_SKILLS_DIR/context-audit"
-    cp -r "$DOTFILES/.gemini/skills/context-audit" "$GEMINI_SKILLS_DIR/context-audit"
+# Plugins: graphify bundle
+if [ -d "$DOTFILES/plugins/graphify" ]; then
+    mkdir -p "$HOME/.claude/plugins/graphify" "$HOME/.gemini/config/plugins/graphify"
+    cp -r "$DOTFILES/plugins/graphify/"* "$HOME/.claude/plugins/graphify/"
+    cp -r "$DOTFILES/plugins/graphify/"* "$HOME/.gemini/config/plugins/graphify/"
+    echo "  [ok] graphify plugin (Claude & Antigravity)"
 fi
 
 # -----------------------------------------------------------------------------

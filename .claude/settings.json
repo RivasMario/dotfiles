@@ -8,12 +8,18 @@
       "Bash(ls /.dockerenv)",
       "Read(//proc/1/**)",
       "Bash(tee /tmp/ts-up.log)",
-      "Bash(claude plugin *)"
+      "Bash(claude plugin *)",
+      "Bash(graphify *)",
+      "Bash(python* -m graphify *)",
+      "Bash(pip install graphifyy*)"
     ]
   },
+  "model": "opus",
   "enabledPlugins": {
     "caveman@caveman": true,
-    "andrej-karpathy-skills@karpathy-skills": true
+    "andrej-karpathy-skills@karpathy-skills": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "graphify": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -30,5 +36,12 @@
     }
   },
   "effortLevel": "high",
-  "theme": "dark"
+  "tui": "fullscreen",
+  "theme": "dark",
+  "switchModelsOnFlag": false,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  }
 }
