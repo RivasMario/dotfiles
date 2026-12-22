@@ -39,18 +39,33 @@ function ccr {
 ${CL}${B}         ╭──────╮        ${GD}╔══════════════════════════════════════════════╗
 ${CL}${B}        ╭╯ ${GD}青瓷${CL} ╰╮       ${GD}║ ${BG_SEAL}${WH}${B} 印 ${Z} ${CL}${B}青瓷翡翠 · DEEPINFRA ROUTER           ${GD}║
 ${CL}${B}        │  ${JD}╭──╮${CL}  │       ${GD}║ ${WH}Default/Sonnet: ${JD}${B}DeepSeek-V4.1-Flash-1214${Z}    ${GD}║
-${CL}${B}        ╰╮ ${JD}╰──╯${CL} ╭╯       ${GD}║ ${WH}Opus: ${CN}${B}Kimi-K3.1-Pro${Z}    ${WH}Haiku: ${CL}qwen-4-35b${Z}   ${GD}║
+${CL}${B}        ╰╮ ${JD}╰──╯${CL} ╭╯       ${GD}║ ${WH}Opus: ${CN}${B}DeepSeek-V4-Pro${Z}  ${WH}Haiku: ${JD}V4.1-Flash${Z}   ${GD}║
 ${CL}${B}         ╰──────╯        ${GD}╚══════════════════════════════════════════════╝${Z}
   ${D}/model cheat-sheet:${Z}
-  ${CL}LOW ${Z} │ ${WH}Qwen4-35B-A3B${Z}                  ${D}(`$0.06/`$0.36)${Z} · Haiku: fast grep, scripts, logs
+  ${CL}LOW ${Z} │ ${WH}DeepSeek-V4.1-Flash-1214${Z}       ${D}(`$0.098/`$0.294)${Z} · Haiku: fast grep, scripts, logs
   ${CL}LOW ${Z} │ ${WH}GLM-5.3-Flash${Z}                  ${D}(`$0.15/`$0.50)${Z} · Steady agentic tool loops
   ${JD}MID ${Z} │ ${JD}${B}DeepSeek-V4.1-Flash-1214${Z}       ${D}(`$0.098/`$0.294)${Z} · ${JD}DEFAULT${Z} · Decomp, C/asm, daily RE
-  ${CN}HIGH${Z} │ ${CN}${B}DeepSeek-V4-Pro-0813${Z}           ${D}(`$1.30/`$2.60)${Z} · Backup only
-  ${GD}HIGH${Z} │ ${WH}Kimi-K3.1-Pro${Z}                  ${D}(`$1.90/`$9.50)${Z} · OPUS · Only when stuck
+  ${CN}HIGH${Z} │ ${CN}${B}DeepSeek-V4-Pro-0813${Z}           ${D}(`$1.30/`$2.60)${Z} · ${CN}OPUS${Z} · Only when stuck
+  ${GD}ALT ${Z} │ ${WH}Kimi-K3.1-Pro${Z}                  ${D}(`$1.90/`$9.50)${Z} · Manual only (watch ctx!)
 "@
             Write-Host ""
             Write-Host $banner
             Write-Host ""
+
+            # Guard: prevent a previous `/model opus` from sticking across sessions
+            $ccrSettings = Join-Path $env:APPDATA "claude-code-router\profiles\default-claude-code\claude\settings.json"
+            if (Test-Path $ccrSettings) {
+                $content = Get-Content $ccrSettings -Raw
+                if ($content -match '(?m)^(\s*"model"\s*:\s*")([^"]+)(")') {
+                    $oldModel = $Matches[2]
+                    if ($oldModel -ne "sonnet") {
+                        $updated = [regex]::Replace($content, '(?m)^(\s*"model"\s*:\s*")[^"]+(")', '${1}sonnet${2}', 1)
+                        Set-Content -Path $ccrSettings -Value $updated -NoNewline -Encoding UTF8
+                        Write-Host "  ${GD}↺ Reset persisted /model from '$oldModel' back to 'sonnet' (DeepSeek-V4.1-Flash-1214)${Z}"
+                        Write-Host ""
+                    }
+                }
+            }
 
             & $realCcr @args
         }

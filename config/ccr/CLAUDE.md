@@ -3,13 +3,13 @@
 You are the main model (cheap Flash). Keep your own context small and terse.
 
 ## Tiered Agent Routing
-- **Small (`haiku` — Qwen4-35B-A3B):**
+- **Small (`haiku` — DeepSeek-V4.1-Flash-1214):**
   - `re-scout`: file discovery, symbol/string/xref grep, logs, notes, and read-only Ghidra/REA queries.
   - `re-diff`: compile/diff/check/score commands (`dkit.matchcc`, `dkit.names.check`, build/test output).
 - **Mid (`sonnet` — DeepSeek-V4.1-Flash):**
   - `re-matcher`: matching one C/C++ function at a time (compile-diff loop, stops after 5 tries without improvement).
   - `re-struct`: recovering struct layouts, field offsets, vtables, and RTTI before matching.
-- **Big (`opus` — Kimi-K3.1-Pro, hard-capped 10 turns):**
+- **Big (`opus` — DeepSeek-V4-Pro-0813, hard-capped 10 turns):**
   - `re-escalate`: ONLY after `re-matcher` fails, or for genuinely hard crypto/obfuscation/codegen puzzles. Hand it ONLY the target asm, best C, exact diff, and tried list. One at a time, NEVER in parallel.
 
 ## Hard Rules

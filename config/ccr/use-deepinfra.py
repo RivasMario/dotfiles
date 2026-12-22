@@ -19,13 +19,14 @@ DB = CCR / "config.sqlite"
 SETTINGS = CCR / "profiles" / "default-claude-code" / "claude" / "settings.json"
 
 FLASH = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+PRO = "deepseek-ai/DeepSeek-V4-Pro-0813"
 KIMI = "moonshotai/Kimi-K3.1-Pro"
 QWEN = "Qwen/Qwen4-35B-A3B"
-MODELS = [FLASH, KIMI, QWEN, "zai-org/GLM-5.3-Flash", "deepseek-ai/DeepSeek-V4-Pro-0813"]
-SLOTS = {"model": FLASH, "sonnetModel": FLASH, "opusModel": KIMI, "haikuModel": QWEN, "smallFastModel": QWEN}
+MODELS = [FLASH, PRO, KIMI, QWEN, "zai-org/GLM-5.3-Flash"]
+SLOTS = {"model": FLASH, "sonnetModel": FLASH, "opusModel": PRO, "haikuModel": FLASH, "smallFastModel": FLASH}
 ENV = {"ANTHROPIC_MODEL": FLASH, "CCR_CLAUDE_CODE_MODEL": FLASH, "CODEXL_CLAUDE_CODE_MODEL": FLASH,
-       "ANTHROPIC_DEFAULT_SONNET_MODEL": FLASH, "ANTHROPIC_DEFAULT_OPUS_MODEL": KIMI,
-       "ANTHROPIC_DEFAULT_HAIKU_MODEL": QWEN}
+       "ANTHROPIC_DEFAULT_SONNET_MODEL": FLASH, "ANTHROPIC_DEFAULT_OPUS_MODEL": PRO,
+       "ANTHROPIC_DEFAULT_HAIKU_MODEL": FLASH}
 URLS = ["https://api.deepinfra.com/v1/openai", "https://api.deepinfra.com/anthropic"]
 
 
@@ -68,6 +69,7 @@ def apply(url, key):
     if SETTINGS.exists():
         settings = json.loads(SETTINGS.read_text(encoding="utf-8-sig"))
         settings.setdefault("env", {}).update({k: f"deepinfra/{v}" for k, v in ENV.items()})
+        settings["env"]["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "120000"
         SETTINGS.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
 
