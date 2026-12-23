@@ -135,13 +135,16 @@ model_part = f"{BG_MODEL}{model_fg}{BOLD} {model} {RESET}"
 dir_part = f"{FG_CELADON}{folder}{RESET}"
 parts = [badge, model_part, dir_part]
 
+warn_level = 0  # 0=chill, 1=heads-up, 2=panic
 if used_tokens is not None:
     left = cap - used_tokens
     ratio = used_tokens / cap if cap > 0 else 0
     if ratio >= 0.85 or left <= 0:
         c = FG_CINNABAR
+        warn_level = max(warn_level, 2)
     elif ratio >= 0.60:
         c = FG_GOLD
+        warn_level = max(warn_level, 1)
     else:
         c = FG_JADE
     if left <= 0:
@@ -151,11 +154,63 @@ if used_tokens is not None:
 elif ctx_pct is not None:
     pct = int(round(ctx_pct))
     pct_color = FG_CINNABAR if pct >= 70 else FG_GOLD
+    if pct >= 85:
+        warn_level = max(warn_level, 2)
+    elif pct >= 60:
+        warn_level = max(warn_level, 1)
     parts.append(f"{pct_color}ctx {pct}%{RESET}")
 
 bal = get_deepinfra_balance()
 if bal is not None:
-    bc = FG_CINNABAR if bal < 2 else (FG_GOLD if bal < 5 else FG_JADE)
+    if bal < 2:
+        bc = FG_CINNABAR
+        warn_level = max(warn_level, 2)
+    elif bal < 5:
+        bc = FG_GOLD
+        warn_level = max(warn_level, 1)
+    else:
+        bc = FG_JADE
     parts.append(f"{bc}${bal:.2f} left{RESET}")
+
+# Reactive Sprocket (fungal shop gremlin) on the right edge — 0 LLM tokens
+tick = int(time.time() // 20) + (used_tokens or 0)
+is_heavy = any(k in m_low for k in ("pro", "opus", "max", "kimi"))
+
+CHILL = [
+    ("🍄(•‿•)", "nice cache"),
+    ("🍄(¬‿¬)", "cheap & clean"),
+    ("🍄(^‿^)", "cookin'"),
+    ("🍄(•̀ᴗ•́)", "lock in"),
+]
+WARN = [
+    ("🍄(•_•)", "getting chunky"),
+    ("🍄(¬_¬)", "compact soon"),
+    ("🍄(ಠ_ಠ)", "easy on ctx"),
+    ("🍄(⊙_⊙)", "watch the meter"),
+]
+PANIC = [
+    ("🍄(°Д°)!", "/compact NOW"),
+    ("🍄(╯°□°)╯", "my wallet!"),
+    ("🍄(x_x)", "ctx bloated"),
+    ("🍄(╬ಠ益ಠ)", "not again"),
+]
+OPUS = [
+    ("🍄(≖_≖)", "big gun out"),
+    ("🍄(◉_◉)", "opus? fr?"),
+]
+
+if warn_level == 2:
+    face, quip = PANIC[tick % len(PANIC)]
+    sprocket = f"{FG_CINNABAR}{BOLD}{face} {quip}{RESET}"
+elif is_heavy and warn_level == 0:
+    face, quip = OPUS[tick % len(OPUS)]
+    sprocket = f"{FG_GOLD}{face} {DIM}{quip}{RESET}"
+elif warn_level == 1:
+    face, quip = WARN[tick % len(WARN)]
+    sprocket = f"{FG_GOLD}{face} {quip}{RESET}"
+else:
+    face, quip = CHILL[tick % len(CHILL)]
+    sprocket = f"{FG_JADE}{face} {DIM}{quip}{RESET}"
+parts.append(sprocket)
 
 print(f" {DIM}│{RESET} ".join(parts))
