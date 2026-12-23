@@ -1,6 +1,10 @@
 import json
 import os
+import sqlite3
 import sys
+import time
+import urllib.request
+from pathlib import Path
 
 # Ensure UTF-8 output on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -21,17 +25,98 @@ model = (
 )
 cwd = data.get("workspace", {}).get("current_dir") or os.getcwd()
 folder = os.path.basename(cwd.rstrip("\\/")) or cwd
-ctx_pct = data.get("context_window", {}).get("used_percentage")
+
+ctx = data.get("context_window") or {}
+ctx_pct = ctx.get("used_percentage")
+ctx_size = ctx.get("context_window_size") or 0
+
+# Auto-compact cap (matches CLAUDE_CODE_AUTO_COMPACT_WINDOW in settings.json)
+cap = 0
+raw_cap = os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "").strip()
+if raw_cap.isdigit():
+    cap = int(raw_cap)
+if cap <= 0:
+    cap = 120_000
+
+# Best estimate of current context tokens in use
+used_tokens = None
+cur = ctx.get("current_usage")
+if isinstance(cur, dict):
+    total_cur = (
+        (cur.get("input_tokens") or 0)
+        + (cur.get("cache_creation_input_tokens") or 0)
+        + (cur.get("cache_read_input_tokens") or 0)
+    )
+    if total_cur > 0:
+        used_tokens = int(total_cur)
+if used_tokens is None and ctx_pct is not None and ctx_size > 0:
+    used_tokens = int(round((ctx_pct / 100.0) * ctx_size))
+
+
+def fmt_k(n):
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if n >= 1000:
+        return f"{int(round(n / 1000))}k"
+    return str(int(n))
+
+
+def get_deepinfra_balance(ttl=60):
+    """Fetch remaining DeepInfra balance with a 60s local cache."""
+    ccr_home = (
+        Path(os.environ["APPDATA"]) / "claude-code-router"
+        if os.name == "nt"
+        else Path.home() / ".claude-code-router"
+    )
+    cache_file = ccr_home / "cache" / "deepinfra-balance.json"
+    now = time.time()
+    if cache_file.exists():
+        try:
+            cached = json.loads(cache_file.read_text(encoding="utf-8"))
+            if now - cached.get("ts", 0) < ttl:
+                return cached.get("remaining")
+        except Exception:
+            pass
+    db_file = ccr_home / "config.sqlite"
+    if not db_file.exists():
+        return None
+    try:
+        con = sqlite3.connect(str(db_file))
+        row = con.execute("SELECT value_json FROM app_config WHERE key='default'").fetchone()
+        con.close()
+        if not row:
+            return None
+        cfg = json.loads(row[0])
+        di = next((p for p in cfg.get("Providers", []) if p.get("name") == "deepinfra"), None)
+        if not di or not di.get("api_key"):
+            return None
+        req = urllib.request.Request(
+            "https://api.deepinfra.com/payment/checklist",
+            headers={"Authorization": f"Bearer {di['api_key']}"},
+        )
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+        # Stripe balance is negative when in credit (e.g. -20.0 = $20 credit)
+        credit = -float(info.get("stripe_balance") or 0.0)
+        recent = float(info.get("recent") or 0.0)
+        remaining = credit - recent
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(
+            json.dumps({"ts": now, "remaining": remaining, "credit": credit, "recent": recent}),
+            encoding="utf-8",
+        )
+        return remaining
+    except Exception:
+        return None
+
 
 # Song Celadon & Imperial Jade (青瓷翡翠) + Cinnabar Seal ANSI palette
 BG_JADE = "\x1b[48;2;18;92;64m"
 BG_MODEL = "\x1b[48;2;12;42;34m"
-BG_SEAL = "\x1b[48;2;180;42;34m"
 FG_GOLD = "\x1b[38;2;255;215;95m"
 FG_CELADON = "\x1b[38;2;143;211;184m"
 FG_JADE = "\x1b[38;2;64;224;152m"
 FG_CINNABAR = "\x1b[38;2;240;100;80m"
-FG_WHITE = "\x1b[38;2;237;245;240m"
 DIM = "\x1b[2m"
 BOLD = "\x1b[1m"
 RESET = "\x1b[0m"
@@ -49,9 +134,28 @@ badge = f"{BG_JADE}{FG_GOLD}{BOLD} 🐉 青瓷 · DEEPINFRA {RESET}"
 model_part = f"{BG_MODEL}{model_fg}{BOLD} {model} {RESET}"
 dir_part = f"{FG_CELADON}{folder}{RESET}"
 parts = [badge, model_part, dir_part]
-if ctx_pct is not None:
+
+if used_tokens is not None:
+    left = cap - used_tokens
+    ratio = used_tokens / cap if cap > 0 else 0
+    if ratio >= 0.85 or left <= 0:
+        c = FG_CINNABAR
+    elif ratio >= 0.60:
+        c = FG_GOLD
+    else:
+        c = FG_JADE
+    if left <= 0:
+        parts.append(f"{c}{BOLD}{fmt_k(used_tokens)}/{fmt_k(cap)} · COMPACT!{RESET}")
+    else:
+        parts.append(f"{c}{fmt_k(used_tokens)}/{fmt_k(cap)} · {fmt_k(left)} left{RESET}")
+elif ctx_pct is not None:
     pct = int(round(ctx_pct))
     pct_color = FG_CINNABAR if pct >= 70 else FG_GOLD
     parts.append(f"{pct_color}ctx {pct}%{RESET}")
+
+bal = get_deepinfra_balance()
+if bal is not None:
+    bc = FG_CINNABAR if bal < 2 else (FG_GOLD if bal < 5 else FG_JADE)
+    parts.append(f"{bc}${bal:.2f} left{RESET}")
 
 print(f" {DIM}│{RESET} ".join(parts))

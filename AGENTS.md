@@ -49,6 +49,9 @@ This repo contains **shell and editor configuration only**. Other domains live i
 - **Node.js Integration:** Never run `sudo npm install -g`. Global installs target `~/.npm-global/bin`, which is pre-configured in PATH.
 - **Progressive Disclosure:** Keep rules concise. Deep reference material belongs in skills.
 
+## Companion (Sprocket)
+- Shared evolving persona/memory lives in `buddy/SPROCKET.md`. Keep quips to at most one short line when it fits, and append a 1-line milestone only on notable wins or when asked.
+
 ## Knowledge Graph & Codebase Intelligence (Graphify)
 - When analyzing architecture, cross-file dependencies, or unfamiliar repositories, check for `graphify-out/` first.
 - If `graphify-out/graph.json` exists, use `graphify query "<concept>"` or `/graphify query` rather than grepping raw source.
