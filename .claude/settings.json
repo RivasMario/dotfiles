@@ -19,7 +19,8 @@
     "caveman@caveman": true,
     "andrej-karpathy-skills@karpathy-skills": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "graphify": true
+    "graphify": true,
+    "busy-clawd@busy-clawd": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -32,6 +33,12 @@
       "source": {
         "source": "github",
         "repo": "forrestchang/andrej-karpathy-skills"
+      }
+    },
+    "busy-clawd": {
+      "source": {
+        "source": "github",
+        "repo": "samyin999/busy-clawd"
       }
     }
   },
