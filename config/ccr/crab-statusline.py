@@ -31,10 +31,18 @@ ctx_pct = ctx.get("used_percentage")
 ctx_size = ctx.get("context_window_size") or 0
 
 # Auto-compact cap (matches CLAUDE_CODE_AUTO_COMPACT_WINDOW in settings.json)
+# Settings env vars are not always in the statusline process env, so fall back to reading them.
 cap = 0
 raw_cap = os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "").strip()
 if raw_cap.isdigit():
     cap = int(raw_cap)
+if cap <= 0:
+    try:
+        import json as _json
+        _p = Path(os.environ.get("APPDATA", "")) / "claude-code-router" / "profiles" / "default-claude-code" / "claude" / "settings.json"
+        cap = int(_json.loads(_p.read_text(encoding="utf-8")).get("env", {}).get("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "0"))
+    except Exception:
+        cap = 0
 if cap <= 0:
     cap = 120_000
 
@@ -59,6 +67,10 @@ def fmt_k(n):
     if n >= 1000:
         return f"{int(round(n / 1000))}k"
     return str(int(n))
+
+
+def cents(x):
+    return int(round(x * 100))
 
 
 def get_deepinfra_balance(ttl=60):
@@ -173,43 +185,77 @@ if bal is not None:
     parts.append(f"{bc}${bal:.2f} left{RESET}")
 
 # Reactive Sprocket (fungal shop gremlin) on the right edge — 0 LLM tokens
+# Quips name the actual thing to watch: which meter is high, by how much, what to do.
 tick = int(time.time() // 20) + (used_tokens or 0)
 is_heavy = any(k in m_low for k in ("pro", "opus", "max", "kimi"))
 
-CHILL = [
-    ("🍄(•‿•)", "nice cache"),
-    ("🍄(¬‿¬)", "cheap & clean"),
-    ("🍄(^‿^)", "cookin'"),
-    ("🍄(•̀ᴗ•́)", "lock in"),
-]
-WARN = [
-    ("🍄(•_•)", "getting chunky"),
-    ("🍄(¬_¬)", "compact soon"),
-    ("🍄(ಠ_ಠ)", "easy on ctx"),
-    ("🍄(⊙_⊙)", "watch the meter"),
-]
-PANIC = [
-    ("🍄(°Д°)!", "/compact NOW"),
-    ("🍄(╯°□°)╯", "my wallet!"),
-    ("🍄(x_x)", "ctx bloated"),
-    ("🍄(╬ಠ益ಠ)", "not again"),
-]
-OPUS = [
-    ("🍄(≖_≖)", "big gun out"),
-    ("🍄(◉_◉)", "opus? fr?"),
-]
+ctx_level = 0  # 0=chill, 1=ctx heads-up, 2=ctx panic (set below from warn math)
+if used_tokens is not None:
+    ratio = used_tokens / cap if cap > 0 else 0
+    if ratio >= 0.85 or cap - used_tokens <= 0:
+        ctx_level = 2
+    elif ratio >= 0.60:
+        ctx_level = 1
+elif ctx_pct is not None:
+    if ctx_pct >= 85:
+        ctx_level = 2
+    elif ctx_pct >= 60:
+        ctx_level = 1
 
-if warn_level == 2:
-    face, quip = PANIC[tick % len(PANIC)]
+bal_level = 0  # 0=chill, 1=balance heads-up, 2=balance panic
+if bal is not None:
+    if bal < 2:
+        bal_level = 2
+    elif bal < 5:
+        bal_level = 1
+
+
+def ctx_line(ratio):
+    pct = int(round(ratio * 100))
+    if ratio >= 0.85:
+        return f"(°Д°)! ctx {pct}% — /compact or /clear NOW"
+    if ratio >= 0.60:
+        return f"(•_•) ctx {pct}% — wrap up, compact soon"
+    return f"(^‿^) ctx {pct}%, {fmt_k(max(cap - used_tokens, 0))} headroom"
+
+
+def bal_line(b):
+    if b < 2:
+        return f"(╯°□°)╯ wallet ${b:.2f} — top up, burn is ~$1/hr"
+    if b < 5:
+        return f"(¬_¬) wallet ${b:.2f} — light session only"
+    return f"(•‿•) wallet ${b:.2f}, cookin'"
+
+
+# Face character stays one emoji; the quip names the actual thing to watch.
+face = "🍄"
+
+# Pick the worst active alarm; ctx beats balance at the same level (blocks work immediately).
+if ctx_level == 2 or bal_level == 2:
+    if ctx_level == 2:
+        r = (used_tokens / cap) if cap > 0 else (ctx_pct or 0) / 100
+        quip = ctx_line(r)
+    else:
+        quip = bal_line(bal)
     sprocket = f"{FG_CINNABAR}{BOLD}{face} {quip}{RESET}"
-elif is_heavy and warn_level == 0:
-    face, quip = OPUS[tick % len(OPUS)]
-    sprocket = f"{FG_GOLD}{face} {DIM}{quip}{RESET}"
-elif warn_level == 1:
-    face, quip = WARN[tick % len(WARN)]
+elif ctx_level == 1 or bal_level == 1:
+    if ctx_level == 1:
+        r = (used_tokens / cap) if cap > 0 else (ctx_pct or 0) / 100
+        quip = ctx_line(r)
+    else:
+        quip = bal_line(bal)
     sprocket = f"{FG_GOLD}{face} {quip}{RESET}"
+elif is_heavy:
+    quip = "opus out — watch cost" if bal is not None else "big gun out"
+    sprocket = f"{FG_GOLD}{face} {DIM}{quip}{RESET}"
 else:
-    face, quip = CHILL[tick % len(CHILL)]
+    # Chill: show whichever meter has more room to complain about
+    if used_tokens is not None and cap > 0:
+        quip = ctx_line(used_tokens / cap)
+    elif bal is not None:
+        quip = bal_line(bal)
+    else:
+        quip = "nice cache"
     sprocket = f"{FG_JADE}{face} {DIM}{quip}{RESET}"
 parts.append(sprocket)
 
